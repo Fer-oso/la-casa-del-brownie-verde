@@ -1,0 +1,225 @@
+/* ============================================ */
+/* 1. IMPORTS (siempre primero)                 */
+/* ============================================ */
+@import url("https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;500;600;700&family=Caveat:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap");
+@import "tailwindcss";
+
+/* ============================================ */
+/* 2. TEMA (reemplaza tailwind.config.js)       */
+/* ============================================ */
+@theme {
+  /* --- Colores shadcn (antes usaban hsl(var(--x))) --- */
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  /* --- Colores de marca --- */
+  --color-brand-forest: #043212;
+  --color-brand-deep: #0a4a1f;
+  --color-brand-lime: #d1e99d;
+  --color-brand-leaf: #2b7f2f;
+  --color-brand-chocolate: #3e2112;
+  --color-brand-chocolate-dark: #2a160b;
+  --color-brand-yellow: #ffd700;
+  --color-brand-cream: #fff8e7;
+  --color-brand-red: #d63a2f;
+
+  /* --- Border radius --- */
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  /* --- Fuentes --- */
+  --font-display: "Bungee", sans-serif;
+  --font-heading: "Fredoka", sans-serif;
+  --font-script: "Caveat", cursive;
+  --font-body: "Poppins", sans-serif;
+
+  /* --- Animaciones --- */
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-wiggle: wiggle 2s ease-in-out infinite;
+  --animate-smoke: smoke 6s ease-out infinite;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-15px);
+    }
+  }
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(-3deg);
+    }
+    50% {
+      transform: rotate(3deg);
+    }
+  }
+  @keyframes smoke {
+    0% {
+      transform: translateY(0) scale(1);
+      opacity: 0.4;
+    }
+    100% {
+      transform: translateY(-100px) scale(1.5);
+      opacity: 0;
+    }
+  }
+}
+
+/* ============================================ */
+/* 3. CONTAINER (antes en theme.container)      */
+/* ============================================ */
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  max-width: 1400px;
+}
+
+/* ============================================ */
+/* 4. VARIABLES DE SHADCN                       */
+/* ============================================ */
+@layer base {
+  :root {
+    --background: 135 85% 11%;
+    --foreground: 42 100% 94%;
+    --card: 135 65% 15%;
+    --card-foreground: 42 100% 94%;
+    --popover: 135 65% 15%;
+    --popover-foreground: 42 100% 94%;
+    --primary: 74 60% 76%;
+    --primary-foreground: 135 85% 11%;
+    --secondary: 51 100% 50%;
+    --secondary-foreground: 135 85% 11%;
+    --muted: 135 40% 20%;
+    --muted-foreground: 74 40% 80%;
+    --accent: 51 100% 50%;
+    --accent-foreground: 135 85% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 42 100% 94%;
+    --border: 135 40% 25%;
+    --input: 135 40% 25%;
+    --ring: 74 60% 76%;
+    --radius: 1rem;
+  }
+}
+
+/* ============================================ */
+/* 5. ESTILOS BASE                              */
+/* ============================================ */
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: "Poppins", sans-serif;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Fredoka", sans-serif;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #043212;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d1e99d;
+    border-radius: 10px;
+  }
+}
+
+/* ============================================ */
+/* 6. UTILIDADES CUSTOM                         */
+/* ============================================ */
+@layer utilities {
+  .font-display {
+    font-family: "Bungee", sans-serif;
+  }
+  .font-heading {
+    font-family: "Fredoka", sans-serif;
+  }
+  .font-script {
+    font-family: "Caveat", cursive;
+  }
+
+  .text-stroke-dark {
+    -webkit-text-stroke: 2px #043212;
+  }
+
+  .sticker-shadow {
+    filter: drop-shadow(4px 4px 0 #043212);
+  }
+  .sticker-border {
+    border: 3px solid #043212;
+    box-shadow: 6px 6px 0 #043212;
+  }
+  .sticker-border-lime {
+    border: 3px solid #d1e99d;
+    box-shadow: 6px 6px 0 #d1e99d;
+  }
+  .bg-smoke-texture {
+    background-image:
+      radial-gradient(
+        ellipse at top left,
+        rgba(209, 233, 157, 0.15),
+        transparent 50%
+      ),
+      radial-gradient(
+        ellipse at bottom right,
+        rgba(43, 127, 47, 0.2),
+        transparent 50%
+      );
+  }
+}
