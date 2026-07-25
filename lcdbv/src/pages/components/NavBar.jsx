@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, ShoppingBag } from "lucide-react";
+import {
+  Menu,
+  X,
+  ShoppingBag,
+  ChevronDown,
+  Package,
+  LogOut,
+} from "lucide-react";
 import { useCart } from "../../hooks/shoppingCart/cartContext";
+import { useAuth } from "../../hooks/authentication/useAuth";
+import { useSelector } from "react-redux";
 
 const links = [
   { label: "Inicio", id: "inicio" },
@@ -11,6 +20,8 @@ const links = [
 ];
 
 const Navbar = () => {
+  const { logout } = useAuth();
+
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { totalItems, openDrawer } = useCart();
@@ -18,6 +29,15 @@ const Navbar = () => {
   const isHome = location.pathname === "/";
 
   const navigate = useNavigate();
+
+  const { username } = useSelector(
+    (state) => state.authentication.userAuthenticated,
+  );
+
+  const handleLogout = () => {
+    navigate("/login");
+    logout();
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -47,7 +67,7 @@ const Navbar = () => {
           <img
             src="/images/logo-brownie-verde.png"
             alt="Logo"
-            className="w-12 h-12 rounded-full border-2 border-brand-lime"
+            className="w-12 h-12 rounded-b-none border-brand-lime"
           />
           <div className="hidden sm:block">
             <div className="font-display text-brand-lime text-lg leading-none">
@@ -70,6 +90,42 @@ const Navbar = () => {
               {l.label}
             </button>
           ))}
+
+          <details className="relative">
+            <summary className="list-none flex items-center gap-2 font-heading font-semibold text-brand-lime hover:text-brand-yellow transition-colors bg-brand-deep/50 px-3 py-2 rounded-full border-2 border-brand-lime/30 cursor-pointer select-none">
+              <div className="w-6 h-6 bg-brand-yellow text-brand-forest rounded-full flex items-center justify-center text-xs font-display">
+                {username?.charAt(0).toUpperCase()}
+              </div>
+
+              <span className="max-w-25 truncate">{username}</span>
+
+              <ChevronDown className="w-4 h-4" />
+            </summary>
+
+            <div className="absolute right-0 mt-2 min-w-50 bg-brand-deep border-2 border-brand-lime/30 rounded-lg shadow-lg z-50">
+              <div className="px-4 py-2 font-heading text-brand-lime border-b border-brand-lime/20">
+                Mi cuenta
+              </div>
+
+              <Link
+                to={"/my-orders"}
+                className="w-full flex items-center px-4 py-3 text-left text-brand-cream hover:bg-brand-lime/10 transition-colors"
+              >
+                <Package className="w-4 h-4 mr-2" />
+                Mis pedidos
+              </Link>
+
+              <div className="border-t border-brand-lime/20"></div>
+
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center px-4 py-3 text-left text-brand-red hover:bg-brand-red/10 transition-colors"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Cerrar sesión
+              </button>
+            </div>
+          </details>
 
           <button
             onClick={openDrawer}
@@ -122,6 +178,34 @@ const Navbar = () => {
               {l.label}
             </button>
           ))}
+
+          <div className="border-t-2 border-dashed border-brand-lime/20 pt-3 space-y-3">
+            <div className="flex items-center gap-2 text-brand-lime font-heading">
+              <div className="w-8 h-8 bg-brand-yellow text-brand-forest rounded-full flex items-center justify-center text-sm font-display">
+                {username?.charAt(0).toUpperCase()}
+              </div>
+
+              <span>Hola, {username}</span>
+            </div>
+          </div>
+
+          <Link
+            to="/my-orders"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 font-heading font-semibold text-brand-cream hover:text-brand-yellow py-2"
+          >
+            <Package className="w-4 h-4" />
+            Mis pedidos
+          </Link>
+
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 font-heading font-semibold text-brand-red py-2 w-full text-left"
+          >
+            <LogOut className="w-4 h-4" />
+            Cerrar sesión
+          </button>
+
           <Link
             to="/shopping-cart"
             onClick={() => setOpen(false)}

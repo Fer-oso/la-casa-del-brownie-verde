@@ -1,16 +1,17 @@
 import { ShoppingBag } from "lucide-react";
 import { useCart } from "../../hooks/shoppingCart/cartContext";
 import ProductCard from "../product/ProductCard";
-import { useOutlet, useOutletContext } from "react-router-dom";
+import { useLoaderData, useOutlet, useOutletContext } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 const Products = () => {
-  const products = useOutletContext();
+  const { products, message } = useSelector((state) => state.products);
 
   const ProductsList = ({ products }) => {
     return products ? (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {products.map((product) => (
-          <ProductCard product={product} />
+        {products.map((product, key) => (
+          <ProductCard key={key} product={product} />
         ))}
       </div>
     ) : (

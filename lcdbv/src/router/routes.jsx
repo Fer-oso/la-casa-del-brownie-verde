@@ -13,17 +13,20 @@ import OrderPage from "../pages/order/OrderPage";
 import MyOrdersPage from "../pages/order/MyOrdersPage";
 import OrderDetailsPage from "../pages/order/OrderDetailsPage";
 import ProductDetail from "../pages/product/ProductDetail";
+import Login from "../pages/auth/Login";
+import { authLoader } from "./loaders/authentication/authLoader";
 
 export const routes = () => {
   const router = createBrowserRouter([
     {
       path: "/",
       element: <App />,
-      loader: loaderProducts,
+      loader: authLoader,
       children: [
         {
           index: true,
           element: <Home />,
+          loader: loaderProducts,
         },
         {
           path: "/products/:productName",
@@ -51,6 +54,10 @@ export const routes = () => {
           element: <OrderDetailsPage />,
         },
       ],
+    },
+    {
+      path: "/login",
+      element: <Login />,
     },
   ]);
 

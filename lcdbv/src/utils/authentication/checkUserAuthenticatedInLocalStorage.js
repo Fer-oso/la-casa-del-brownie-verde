@@ -1,4 +1,4 @@
-export function useCheckUserAuthenticated() {
+export function checkUserAuthenticatedInLocalStorage() {
   let session = JSON.parse(localStorage.getItem("auth"));
 
   if (!session) {

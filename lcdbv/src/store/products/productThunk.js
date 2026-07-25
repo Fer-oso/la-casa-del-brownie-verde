@@ -6,19 +6,22 @@ export const startLoadProducts = () => {
   return async (dispatch, getState) => {
     const { products } = getState().products;
 
-    if (!products) {
-      const { products, status, error, timestamp } = await getProductsService();
-      console.log("me ejecute");
-      const message = error
-        ? { error: { ...error } }
-        : "Products found and loaded successfully 😊";
-
-      dispatch(loadProducts({ products, message, timestamp }));
-
-      return { products, message, timestamp, error };
+    if (products) {
+      return { products };
     }
+    const {
+      products: fetchedProducts,
+      error,
+      timestamp,
+    } = await getProductsService();
+    console.log("me ejecute");
+    const message = error
+      ? { error: { ...error } }
+      : "Products found and loaded successfully 😊";
 
-    return { products };
+    dispatch(loadProducts({ products: fetchedProducts, message, timestamp }));
+
+    return { products: fetchedProducts, timestamp };
   };
 };
 

@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { useCheckUserAuthenticated } from "../../hooks/authentication/useCheckUserAuthenticated";
+import { checkUserAuthenticatedInLocalStorage } from "../../utils/authentication/checkUserAuthenticatedInLocalStorage";
 
-const initialState = useCheckUserAuthenticated();
+const initialState = checkUserAuthenticatedInLocalStorage();
 
 export const authenticationSlice = createSlice({
   name: "authentication",
@@ -13,7 +13,15 @@ export const authenticationSlice = createSlice({
       state.userAuthenticated = action.payload.userAuthenticated;
       state.timestamp = action.payload.timestamp;
     },
+    logout: (state, action) => {
+      state.status = action.payload.status;
+      state.message = "User not authenticated";
+      state.userAuthenticated = action.payload.userAuthenticated;
+    },
+    setToken: (state, action) => {
+      state.userAuthenticated.token = action.payload.token;
+    },
   },
 });
 
-export const { login } = authenticationSlice.actions;
+export const { login, logout, setToken } = authenticationSlice.actions;

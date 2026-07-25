@@ -1,8 +1,10 @@
 import axios from "axios";
-//import { startLogoutUser, startRefreshToken } from "../../store/auth/authThunk";
+import {
+  startLogoutUser,
+  startRefreshToken,
+} from "../../store/authentication/authenticationThunk";
 
-const API_URL =
-  "https://db52-2800-810-748-86f9-48ee-d53e-f98a-d6be.ngrok-free.app/api/shop/";
+const API_URL = "https://a116-186-22-74-224.ngrok-free.app/api/shop/";
 
 const API_URL_LOCALHOST = "http://localhost:8080/api/shop/";
 
@@ -10,7 +12,7 @@ const API_URL_LOCALHOST = "http://localhost:8080/api/shop/";
 let refreshPromise = null;
 
 export const axiosInstance = axios.create({
-  baseURL: API_URL_LOCALHOST,
+  baseURL: API_URL,
   headers: {
     "ngrok-skip-browser-warning": "true",
   },
@@ -165,7 +167,7 @@ export const setupInterceptors = (store) => {
 
           return axiosInstance(originalRequest); // Reintenta la request original
         } catch (refreshError) {
-          //  store.dispatch(startLogoutUser());
+          store.dispatch(startLogoutUser());
           return Promise.reject(refreshError);
         }
       }
@@ -174,5 +176,3 @@ export const setupInterceptors = (store) => {
     },
   );
 };
-
-// Interceptor de response ← te faltaba esto

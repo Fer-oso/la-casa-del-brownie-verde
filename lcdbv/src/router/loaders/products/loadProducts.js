@@ -5,13 +5,13 @@ import {
   startLoadProducts,
 } from "../../../store/products/productThunk";
 import { useNavigate, useParams } from "react-router-dom";
-import store from "../../../store/store";
+import { store } from "../../../store/store";
 import { useProducts } from "../../../hooks/products/useProducts";
 
 export const loaderProducts = async () => {
-  const { products, message } = await store.dispatch(startLoadProducts());
+  const { products } = await store.dispatch(startLoadProducts());
 
-  return { products, message };
+  return { products };
 };
 
 export const loaderFindProductByName = async ({ params }) => {

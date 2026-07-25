@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
-import store from "../../store/store";
+import { store } from "../../store/store";
 import { startLoadProducts } from "../../store/products/productThunk";
 import { useEffect } from "react";
 

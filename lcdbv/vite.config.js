@@ -11,6 +11,6 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
   ],
   server: {
-    allowedHosts: ["library-translation-cult-share.trycloudflare.com"],
+    allowedHosts: ["cloudy-pope-principle-cornell.trycloudflare.com"],
   },
 });
