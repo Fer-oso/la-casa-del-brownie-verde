@@ -15,9 +15,14 @@ export const loaderProducts = async () => {
 };
 
 export const loaderFindProductByName = async ({ params }) => {
-  const { product, message } = await store.dispatch(
-    starFindProductByName(params.productName),
-  );
+  try {
+    const { product, message, timestamp } = await store.dispatch(
+      starFindProductByName(params.productName),
+    );
 
-  return { product, message };
+    return { product, message, timestamp };
+  } catch (error) {
+    // No relanzamos: el error viaja como dato del loader, no como excepción
+    return { error };
+  }
 };

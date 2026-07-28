@@ -1,46 +1,14 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, Lock, LogIn, User } from "lucide-react";
-
-import { toast } from "sonner";
-import { useAuth } from "../../hooks/authentication/useAuth";
 import { useSelector } from "react-redux";
+import { useLoginForm } from "./hooks/useLoginForm";
 
 const Login = () => {
-  const { login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const { formState, onInputChange, loading, error, handleSubmit } =
+    useLoginForm();
 
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!username.trim() || !password.trim()) {
-      setError("Completa usuario y contraseña");
-      return;
-    }
-    setLoading(true);
-
-    const { status, error } = await login(username, password);
-
-    setLoading(false);
-
-    if (status === "authenticated") {
-      toast.success(`¡Bienvenido, ${username}! 🌿`, {
-        description: "Sesión iniciada correctamente",
-      });
-
-      navigate("/", { replace: true });
-    } else {
-      const message = error.message ?? "No se pudo iniciar sesión";
-      setError(message);
-      toast.error(error.message ?? "Error al iniciar sesión");
-    }
-  };
 
   return (
     <div className="min-h-screen bg-brand-forest text-brand-cream">
@@ -88,8 +56,9 @@ const Login = () => {
                   <input
                     id="username"
                     type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    name="username"
+                    value={formState.username}
+                    onChange={onInputChange}
                     placeholder="admin"
                     autoComplete="username"
                     className="flex w-full px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm bg-brand-forest border-2 border-brand-lime/30 text-brand-cream rounded-xl pl-9 h-12 focus:border-brand-yellow"
@@ -108,9 +77,10 @@ const Login = () => {
                   <Lock className="w-4 h-4 text-brand-cream/50 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    value={formState.password}
+                    onChange={onInputChange}
                     placeholder="••••"
                     autoComplete="current-password"
                     className="flex w-full px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm bg-brand-forest border-2 border-brand-lime/30 text-brand-cream rounded-xl pl-9 pr-10 h-12 focus:border-brand-yellow"

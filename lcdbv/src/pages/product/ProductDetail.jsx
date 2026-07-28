@@ -1,4 +1,10 @@
-import { useParams, Link, useNavigate, useLoaderData } from "react-router-dom";
+import {
+  useParams,
+  Link,
+  useNavigate,
+  useLoaderData,
+  useRouteError,
+} from "react-router-dom";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -17,55 +23,47 @@ import { toast } from "sonner";
 import { useCart } from "../../hooks/shoppingCart/cartContext";
 import { useProducts } from "../../hooks/products/useProducts";
 import { DataRow } from "../components/DataRow";
+import ErrorPage from "../ErrorPage";
+import { ProductNotFound } from "../components/errors/ProductNotFound";
+import { useSelector } from "react-redux";
 
 const ProductDetail = () => {
-  const { id, productName } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
+
+  const { product, error } = useLoaderData();
 
   const { useGetRelatedProducts } = useProducts();
 
-  const { product } = useLoaderData();
   const { addItem } = useCart();
 
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
   const [liked, setLiked] = useState(false);
 
-  const related = useGetRelatedProducts(product.name, 3);
+  if (error) {
+    return (
+      <ErrorPage>
+        <ProductNotFound />
+      </ErrorPage>
+    );
+  }
+
+  const related = useGetRelatedProducts(product?.name, 3);
 
   const handleBuyNow = () => {
     toast.success("Yendo al checkout... 🍫", {
-      description: `${product.name} x${quantity} — $${(product.price * quantity).toFixed(2)}`,
+      description: `${product?.name} x${quantity} — $${(product?.price * quantity).toFixed(2)}`,
     });
+    setTimeout(() => {
+      navigate("/checkout", { state: { product: product || null, quantity } });
+    }, 3000);
   };
 
-  console.log(related);
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
     toast.success("Link copiado ✨");
   };
-
-  if (!product) {
-    return (
-      <div className="min-h-screen bg-brand-forest flex items-center justify-center px-4">
-        <div className="text-center">
-          <div className="text-7xl mb-4">🌿</div>
-          <h1 className="font-display text-4xl text-brand-lime mb-4">
-            Producto no encontrado
-          </h1>
-          <p className="font-body text-brand-cream/70 mb-6">
-            El producto que buscas se esfumó como humo...
-          </p>
-          <button
-            onClick={() => navigate("/")}
-            className="bg-brand-yellow hover:bg-yellow-400 text-brand-forest font-display rounded-full sticker-border"
-          >
-            Volver al inicio
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-brand-forest text-brand-cream">

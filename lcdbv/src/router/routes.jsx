@@ -15,6 +15,9 @@ import OrderDetailsPage from "../pages/order/OrderDetailsPage";
 import ProductDetail from "../pages/product/ProductDetail";
 import Login from "../pages/auth/Login";
 import { authLoader } from "./loaders/authentication/authLoader";
+import ErrorPage from "../pages/ErrorPage";
+import { ProductNotFound } from "../pages/components/errors/ProductNotFound";
+import { GeneralError } from "../pages/components/errors/GeneralError";
 
 export const routes = () => {
   const router = createBrowserRouter([
@@ -22,6 +25,12 @@ export const routes = () => {
       path: "/",
       element: <App />,
       loader: authLoader,
+      errorElement: (
+        <ErrorPage>
+          <GeneralError />
+        </ErrorPage>
+      ),
+      hidrateFallbackElement: () => <div>Cargando...</div>,
       children: [
         {
           index: true,
@@ -52,6 +61,10 @@ export const routes = () => {
         {
           path: "/my-orders/:orderId/details",
           element: <OrderDetailsPage />,
+        },
+        {
+          path: "*",
+          element: <ErrorPage />,
         },
       ],
     },

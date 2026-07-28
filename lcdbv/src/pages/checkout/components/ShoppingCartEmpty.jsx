@@ -1,11 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-export const NoProducts = () => (
+export const ShoppingCartEmpty = () => (
   <div className="min-h-screen bg-brand-forest text-brand-cream">
     <div className="container mx-auto px-4 pt-32 pb-20">
       <div className="max-w-md mx-auto text-center bg-brand-deep rounded-3xl p-12 sticker-border-lime">
-        <div className="text-7xl mb-6">🌿</div>
+        <div className="text-7xl mb-6">
+          <img
+            src="images/shopping-cart-empty.png"
+            alt="Carrito de compras vacío"
+          />
+        </div>
         <h1 className="font-display text-3xl text-brand-lime mb-4">
           No hay productos para procesar
         </h1>

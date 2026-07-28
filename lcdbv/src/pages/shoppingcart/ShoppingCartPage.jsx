@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import { useState } from "react";
 import { useCart } from "../../hooks/shoppingCart/cartContext";
+import { ShoppingCartEmpty } from "../checkout/components/ShoppingCartEmpty";
 
 const ShoppingCartPage = () => {
   const navigate = useNavigate();
@@ -55,31 +56,7 @@ const ShoppingCartPage = () => {
   const finalTotal = Math.max(0, total - discount);
 
   if (items.length === 0) {
-    return (
-      <div className="min-h-screen bg-brand-forest text-brand-cream">
-        <div className="container mx-auto px-4 pt-32 pb-20">
-          <div className="max-w-md mx-auto text-center bg-brand-deep rounded-3xl p-12 sticker-border-lime">
-            <div className="text-8xl mb-6 animate-float">🌿</div>
-            <p className="font-script text-brand-yellow text-2xl -rotate-1 mb-2">
-              — ups —
-            </p>
-            <h1 className="font-display text-4xl text-brand-lime mb-4">
-              Tu carrito está vacío
-            </h1>
-            <p className="font-body text-brand-cream/70 mb-8">
-              Aún no has añadido ningún brownie ni cookie. Vamos a arreglarlo.
-            </p>
-            <button
-              onClick={() => navigate("/")}
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 h-10 bg-brand-yellow hover:bg-yellow-400 text-brand-forest font-display px-8 py-6 rounded-full sticker-border hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
-            >
-              <ShoppingBag className="w-4 h-4 mr-2" />
-              Ir a comprar
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return <ShoppingCartEmpty />;
   }
 
   return (
@@ -122,7 +99,7 @@ const ShoppingCartPage = () => {
                 className="bg-brand-deep rounded-3xl p-5 sticker-border-lime flex gap-4 items-center"
               >
                 <Link
-                  to={`/producto/${item.slug}`}
+                  to={`/products/${item.name}`}
                   className="bg-brand-lime/10 rounded-2xl p-3 w-24 h-24 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center hover:scale-105 transition-transform"
                 >
                   <img

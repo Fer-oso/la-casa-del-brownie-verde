@@ -19,7 +19,14 @@ export const productSlice = createSlice({
       state.message = action.payload.message;
       state.error = action.payload.error;
     },
+    loadProductError: (state, action) => {
+      state.product = null;
+      state.timestamp = action.payload.timestamp;
+      state.message = action.payload.message;
+      state.error = action.payload.error;
+    },
   },
 });
 
-export const { loadProducts, loadProduct } = productSlice.actions;
+export const { loadProducts, loadProduct, loadProductError } =
+  productSlice.actions;

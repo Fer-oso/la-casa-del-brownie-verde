@@ -21,7 +21,7 @@ import {
 import { toast } from "sonner";
 import { addOrder } from "../order/orders";
 import { useCart } from "../../hooks/shoppingCart/cartContext";
-import { NoProducts } from "./components/NoProducts";
+import { ShoppingCartEmpty } from "./components/ShoppingCartEmpty";
 import { Field } from "../components/form/Field";
 import { PersonalForm } from "./components/PersonalForm";
 import { ShippingStep } from "./components/ShippingStep";
@@ -197,7 +197,7 @@ const CheckoutPage = () => {
   };
 
   // Empty cart guard
-  if (items.length === 0 && step !== 4) return <NoProducts />;
+  if (items.length === 0 && step !== 4) return <ShoppingCartEmpty />;
 
   return (
     <div className="min-h-screen bg-brand-forest text-brand-cream">

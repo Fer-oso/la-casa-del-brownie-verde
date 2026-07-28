@@ -1,6 +1,6 @@
 import { findProductByNameService } from "../../providers/services/products/findProductByName";
 import { getProductsService } from "../../providers/services/products/getProductsService";
-import { loadProduct, loadProducts } from "./productSlice";
+import { loadProduct, loadProductError, loadProducts } from "./productSlice";
 
 export const startLoadProducts = () => {
   return async (dispatch, getState) => {
@@ -27,15 +27,30 @@ export const startLoadProducts = () => {
 
 export const starFindProductByName = (name) => {
   return async (dispatch) => {
-    const { product, status, error, timestamp } =
-      await findProductByNameService(name);
+    try {
+      const { product, status, timestamp } =
+        await findProductByNameService(name);
 
-    const message = error
-      ? { error: { ...error } }
-      : "Product found and loaded successfully 😊";
+      dispatch(
+        loadProduct({
+          product,
+          message: "Product found and loaded successfully 😊",
+          timestamp,
+        }),
+      );
 
-    dispatch(loadProduct({ product, message, timestamp }));
+      return { product, timestamp, status };
+    } catch (error) {
+      // error acá es el objeto que arma tu service: { code, status, timestamp, message }
+      dispatch(
+        loadProductError({
+          error,
+          timestamp: error.timestamp,
+        }),
+      );
 
-    return { product, message, timestamp, error };
+      // Re-lanzamos para que quien invocó el thunk decida qué hacer
+      throw error;
+    }
   };
 };

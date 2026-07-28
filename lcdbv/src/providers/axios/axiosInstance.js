@@ -12,7 +12,7 @@ const API_URL_LOCALHOST = "http://localhost:8080/api/shop/";
 let refreshPromise = null;
 
 export const axiosInstance = axios.create({
-  baseURL: API_URL,
+  baseURL: API_URL_LOCALHOST,
   headers: {
     "ngrok-skip-browser-warning": "true",
   },

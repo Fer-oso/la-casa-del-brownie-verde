@@ -3,14 +3,17 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../hooks/shoppingCart/cartContext";
 import { toast } from "sonner";
+import { startAddProductToShoppingCart } from "../../store/shoppingcart/shoppingCartThunk";
+import { useDispatch } from "react-redux";
 
 const ProductCard = ({ product }) => {
-  const { addItem, openDrawer } = useCart();
+  const dispatch = useDispatch();
+  const { openDrawer } = useCart();
 
   const handleAdd = (e, product) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem(product, 1);
+    dispatch(startAddProductToShoppingCart(product));
     toast.success(`${product.name} añadido al carrito 🛒`, {
       description: `$${product.price.toFixed(2)} — ¡Buena elección!`,
       action: {
