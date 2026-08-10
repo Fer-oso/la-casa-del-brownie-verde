@@ -34,22 +34,10 @@ export const PaymentStep = ({
 
   const methods = [
     {
-      id: "card",
-      label: "Tarjeta de crédito/débito",
-      icon: CreditCard,
-      desc: "Visa, Mastercard, Amex",
-    },
-    {
-      id: "transfer",
-      label: "Transferencia bancaria",
-      icon: Building,
-      desc: "Pago directo desde tu banco",
-    },
-    {
       id: "wallet",
       label: "Billetera digital",
       icon: Smartphone,
-      desc: "Apple Pay, Google Pay, Mercado Pago",
+      desc: "Mercado Pago",
     },
   ];
 
@@ -57,6 +45,7 @@ export const PaymentStep = ({
     standard: { label: "Envío estándar", time: "3-5 días", price: 3.5 },
     express: { label: "Envío express", time: "24h", price: 7.0 },
     pickup: { label: "Recoger en tienda", time: "Hoy mismo", price: 0 },
+    owner: { label: "Tratar con vendedor", time: "a coordinar", price: 0 },
   };
 
   return (
@@ -253,7 +242,7 @@ export const PaymentStep = ({
             completar el pago de forma segura.
           </p>
           <div className="flex justify-center gap-3 flex-wrap">
-            {["Apple Pay", "Google Pay", "Mercado Pago"].map((w) => (
+            {["Mercado Pago"].map((w) => (
               <div
                 key={w}
                 className="bg-brand-forest border-2 border-brand-lime/30 rounded-full px-4 py-2 font-heading text-sm text-brand-cream"

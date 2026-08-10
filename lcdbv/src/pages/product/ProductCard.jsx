@@ -7,13 +7,12 @@ import { startAddProductToShoppingCart } from "../../store/shoppingcart/shopping
 import { useDispatch } from "react-redux";
 
 const ProductCard = ({ product }) => {
-  const dispatch = useDispatch();
-  const { openDrawer } = useCart();
+  const { openDrawer, addProductToCart } = useCart();
 
   const handleAdd = (e, product) => {
     e.preventDefault();
     e.stopPropagation();
-    dispatch(startAddProductToShoppingCart(product));
+    addProductToCart(product);
     toast.success(`${product.name} añadido al carrito 🛒`, {
       description: `$${product.price.toFixed(2)} — ¡Buena elección!`,
       action: {

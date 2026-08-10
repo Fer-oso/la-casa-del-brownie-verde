@@ -1,27 +1,49 @@
-import { findProductByNameService } from "../../providers/services/products/findProductByName";
-import { getProductsService } from "../../providers/services/products/getProductsService";
-import { loadProduct, loadProductError, loadProducts } from "./productSlice";
+import {
+  getProductsService,
+  findProductByNameService,
+} from "../../providers/services/products/productsService";
+import {
+  loadProduct,
+  loadProductError,
+  loadProducts,
+  loadProductsError,
+} from "./productSlice";
 
 export const startLoadProducts = () => {
   return async (dispatch, getState) => {
     const { products } = getState().products;
 
-    if (products) {
+    if (products?.length) {
       return { products };
     }
-    const {
-      products: fetchedProducts,
-      error,
-      timestamp,
-    } = await getProductsService();
-    console.log("me ejecute");
-    const message = error
-      ? { error: { ...error } }
-      : "Products found and loaded successfully 😊";
 
-    dispatch(loadProducts({ products: fetchedProducts, message, timestamp }));
+    try {
+      const { products: fetchedProducts, timestamp } =
+        await getProductsService();
 
-    return { products: fetchedProducts, timestamp };
+      dispatch(
+        loadProducts({
+          products: fetchedProducts,
+          message: "Productos cargados con éxito",
+          timestamp,
+        }),
+      );
+
+      return { products: fetchedProducts };
+    } catch (error) {
+      console.error("Error al cargar los productos:", error);
+
+      dispatch(
+        loadProductsError({
+          products: [],
+          message: error.message,
+          error,
+          timestamp: error.timestamp,
+        }),
+      );
+
+      throw error;
+    }
   };
 };
 
@@ -44,6 +66,8 @@ export const starFindProductByName = (name) => {
       // error acá es el objeto que arma tu service: { code, status, timestamp, message }
       dispatch(
         loadProductError({
+          products: [],
+          message: error.message,
           error,
           timestamp: error.timestamp,
         }),

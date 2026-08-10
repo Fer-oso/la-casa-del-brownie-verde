@@ -63,7 +63,12 @@ const MyOrdersPage = () => {
       <div className="min-h-screen bg-brand-forest text-brand-cream">
         <div className="container mx-auto px-4 pt-32 pb-20">
           <div className="max-w-md mx-auto text-center bg-brand-deep rounded-3xl p-12 sticker-border-lime">
-            <div className="text-8xl mb-6 animate-float">📦</div>
+            <img
+              src="images/cogollin-control-orders.png"
+              width="350"
+              className="mb-6 "
+            />
+
             <p className="font-script text-brand-yellow text-2xl -rotate-1 mb-2">
               — todavía no —
             </p>
@@ -87,10 +92,7 @@ const MyOrdersPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-brand-forest text-brand-cream">
-      <div className="absolute top-40 left-0 w-96 h-96 bg-brand-leaf/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-brand-yellow/5 rounded-full blur-3xl pointer-events-none" />
-
+    <>
       <div className="container mx-auto px-4 pt-28 pb-16 relative z-10">
         <div className="flex items-center gap-2 mb-6 font-body text-sm">
           <Link
@@ -146,13 +148,13 @@ const MyOrdersPage = () => {
               placeholder="Busca por # de orden o producto..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="flex h-10 w-full items-center justify-between px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&amp;&gt;span]:line-clamp-1 bg-brand-forest border-2 border-brand-lime/30 text-brand-cream rounded-xl mt-1 focus:border-brand-yellow"
+              className="flex h-10 w-full px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm bg-brand-forest border-2 border-brand-lime/30 text-brand-cream rounded-xl pl-9 focus:border-brand-yellow"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="flex h-10 w-full items-center justify-between px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&amp;&gt;span]:line-clamp-1 bg-brand-forest border-2 border-brand-lime/30 text-brand-cream rounded-xl mt-1 focus:border-brand-yellow"
+            className="flex h-10 w-full items-center justify-between  focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2  [&>span]:line-clamp-1 bg-brand-forest border-2 border-brand-lime/30 text-brand-cream rounded-xl focus:border-brand-yellow px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm "
           >
             <option value="all">Todos los estados</option>
             <option value="pending">⏳ Pendiente</option>
@@ -184,7 +186,7 @@ const MyOrdersPage = () => {
               return (
                 <Link
                   key={order.id}
-                  to={`/my-orders/${order.id}`}
+                  to={`/my-orders/${order.id}/details`}
                   className="block bg-brand-deep rounded-3xl p-5 sticker-border-lime hover:-translate-y-1 transition-transform group"
                 >
                   <div className="flex flex-wrap justify-between items-start gap-3 mb-4">
@@ -205,14 +207,14 @@ const MyOrdersPage = () => {
 
                   {/* Items preview */}
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="flex -space-x-3">
+                    <div className="flex -shrink-0 gap-1">
                       {order.items.slice(0, 4).map((item) => (
                         <div
-                          key={item.productId}
-                          className="w-12 h-12 bg-brand-lime/10 rounded-full border-2 border-brand-deep p-1 flex items-center justify-center"
+                          key={item.id}
+                          className="w-12 h-12 border-brand-deep  flex items-center justify-center"
                         >
                           <img
-                            src={item.image}
+                            src={item.images[0].downloadUrl}
                             alt={item.name}
                             className="w-full h-full object-contain"
                           />
@@ -226,7 +228,9 @@ const MyOrdersPage = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="font-heading text-brand-lime text-sm line-clamp-1">
-                        {order.items.map((i) => i.name).join(", ")}
+                        {order.items
+                          .map((i) => i.name + " " + "x " + i.quantity)
+                          .join(", ")}
                       </div>
                       <div className="font-body text-xs text-brand-cream/60">
                         {itemsCount}{" "}
@@ -255,7 +259,7 @@ const MyOrdersPage = () => {
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 };
 

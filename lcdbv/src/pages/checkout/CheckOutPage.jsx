@@ -30,27 +30,47 @@ import { DataRow } from "../components/DataRow";
 import { ConfirmationStep } from "./components/ConfirmationStep";
 import { OrderSummary } from "./components/OrderSummary";
 import { Stepper } from "./components/Stepper";
+import { useSelector } from "react-redux";
+import { resetShoppingCart } from "../../store/shoppingcart/shoppingCartSlice";
 
 const SHIPPING_OPTIONS = {
   standard: { label: "Envío estándar", time: "3-5 días", price: 3.5 },
   express: { label: "Envío express", time: "24h", price: 7.0 },
   pickup: { label: "Recoger en tienda", time: "Hoy mismo", price: 0 },
+  owner: { label: "Tratar con vendedor", time: "a coordinar", price: 0 },
 };
 
 const CheckoutPage = () => {
   const navigate = useNavigate();
-  const { items, subtotal, totalItems, clearCart } = useCart();
 
-  console.log(items);
+  const shoppingCart = useSelector((state) => state.shoppingCart);
+
+  const { products, total } = shoppingCart;
+
+  const { totalItems, clearCart, resetShoppingCart, updateShoppingCart } =
+    useCart();
+
+  const items = products.map(({ product, quantity, subtotal }) => {
+    const { id, name, price, images } = product;
+    return {
+      id,
+      name,
+      price,
+      images,
+      quantity,
+      subtotal,
+    };
+  });
 
   const [step, setStep] = useState(1);
+
   const [orderId] = useState(
     `BV-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
   );
 
   const [personal, setPersonal] = useState({
-    firstName: "",
-    lastName: "",
+    firstname: "",
+    lastname: "",
     email: "",
     phone: "",
     documentId: "",
@@ -66,25 +86,16 @@ const CheckoutPage = () => {
   });
 
   const [payment, setPayment] = useState({
-    method: "card",
-    cardNumber: "",
-    cardName: "",
-    cardExpiry: "",
-    cardCvc: "",
-    saveCard: false,
+    method: "wallet",
   });
 
   const [acceptTerms, setAcceptTerms] = useState(false);
 
-  const shippingCost = SHIPPING_OPTIONS[shipping.shippingMethod].price;
-  const tax = subtotal * 0.16;
-  const total = subtotal + shippingCost + tax;
-
   const validateStep = (s) => {
     if (s === 1) {
       if (
-        !personal.firstName ||
-        !personal.lastName ||
+        !personal.firstname ||
+        !personal.lastname ||
         !personal.email ||
         !personal.phone
       ) {
@@ -128,6 +139,14 @@ const CheckoutPage = () => {
     return true;
   };
 
+  const handleUpdateShoppingCart = async (shoppingCart) => {
+    try {
+      await updateShoppingCart(shoppingCart);
+    } catch (error) {
+      throw new Error("Error updating shopping cart: " + error.message);
+    }
+  };
+
   const next = () => {
     if (!validateStep(step)) return;
     if (step < 3) {
@@ -136,6 +155,8 @@ const CheckoutPage = () => {
     } else if (step === 3) {
       // Place order — persist to localStorage
       const opt = SHIPPING_OPTIONS[shipping.shippingMethod];
+
+      handleUpdateShoppingCart(shoppingCart);
       const order = {
         id: orderId,
         createdAt: new Date().toISOString(),
@@ -172,9 +193,6 @@ const CheckoutPage = () => {
               : undefined,
         },
         totals: {
-          subtotal,
-          shipping: shippingCost,
-          tax,
           total,
         },
       };
@@ -184,7 +202,7 @@ const CheckoutPage = () => {
         description: `Tu orden #${orderId} ha sido procesada`,
       });
       setStep(4);
-      clearCart();
+      resetShoppingCart();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -200,10 +218,7 @@ const CheckoutPage = () => {
   if (items.length === 0 && step !== 4) return <ShoppingCartEmpty />;
 
   return (
-    <div className="min-h-screen bg-brand-forest text-brand-cream">
-      <div className="absolute top-40 left-0 w-96 h-96 bg-brand-leaf/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-brand-yellow/5 rounded-full blur-3xl pointer-events-none" />
-
+    <>
       <div className="container mx-auto px-4 pt-28 pb-16 relative z-10">
         {step !== 4 && (
           <>
@@ -300,10 +315,7 @@ const CheckoutPage = () => {
             <div className="lg:col-span-1">
               <OrderSummary
                 items={items}
-                totalItems={totalItems}
-                subtotal={subtotal}
-                shippingCost={shippingCost}
-                tax={tax}
+                totalItems={products.length}
                 total={total}
                 shippingMethod={shipping.shippingMethod}
               />
@@ -311,7 +323,7 @@ const CheckoutPage = () => {
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

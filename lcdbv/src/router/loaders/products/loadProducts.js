@@ -7,11 +7,21 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { store } from "../../../store/store";
 import { useProducts } from "../../../hooks/products/useProducts";
+import { requireAuth } from "../authGuard";
 
 export const loaderProducts = async () => {
-  const { products } = await store.dispatch(startLoadProducts());
+  requireAuth();
+  try {
+    const { products } = await store.dispatch(startLoadProducts());
 
-  return { products };
+    return { products };
+  } catch (error) {
+    if (error.code === 404) {
+      return;
+    }
+
+    throw error;
+  }
 };
 
 export const loaderFindProductByName = async ({ params }) => {
@@ -22,7 +32,12 @@ export const loaderFindProductByName = async ({ params }) => {
 
     return { product, message, timestamp };
   } catch (error) {
-    // No relanzamos: el error viaja como dato del loader, no como excepción
-    return { error };
+    if (error) {
+      if (error.code === 404) {
+        return;
+      }
+
+      throw error;
+    }
   }
 };

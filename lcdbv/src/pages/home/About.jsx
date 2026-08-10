@@ -32,9 +32,9 @@ const About = () => {
         <div className="grid md:grid-cols-2 gap-12 items-center">
           {/* Image */}
           <div className="relative">
-            <div className="absolute inset-0 bg-brand-yellow rounded-3xl rotate-3" />
+            <div className="absolute inset-0  rounded-3xl rotate-3" />
             <img
-              src="https://mgx-backend-cdn.metadl.com/generate/images/242605/2026-05-06/oanezgqaafua/mascots-characters_variant_1.png"
+              src="/images/about.png"
               alt="Nuestros personajes"
               className="relative rounded-3xl sticker-border w-full"
             />

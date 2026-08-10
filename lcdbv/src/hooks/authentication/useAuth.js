@@ -9,11 +9,15 @@ export const useAuth = () => {
   const dispatch = useDispatch();
 
   const login = async (username, password) => {
-    const { userAuthenticated, status, error } = await dispatch(
-      startLoginUserWithUsernameAndPassword({ username, password }),
-    );
+    try {
+      const { userAuthenticated, status } = await dispatch(
+        startLoginUserWithUsernameAndPassword({ username, password }),
+      );
 
-    return { userAuthenticated, status, error };
+      return { userAuthenticated, status };
+    } catch (error) {
+      return { error };
+    }
   };
 
   const logout = () => {

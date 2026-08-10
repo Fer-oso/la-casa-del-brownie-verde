@@ -21,7 +21,12 @@ export const authenticationSlice = createSlice({
     setToken: (state, action) => {
       state.userAuthenticated.token = action.payload.token;
     },
+    failure: (state, action) => {
+      state.status = "unauthenticated";
+      state.error = action.payload.error;
+      state.timestamp = action.payload.timestamp;
+    },
   },
 });
 
-export const { login, logout, setToken } = authenticationSlice.actions;
+export const { login, logout, setToken, failure } = authenticationSlice.actions;

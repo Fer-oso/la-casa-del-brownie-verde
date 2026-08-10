@@ -38,7 +38,7 @@ export const useLoginForm = () => {
     } else {
       const message = error.message ?? "No se pudo iniciar sesión";
       setError(message);
-      toast.error(error.message ?? "Error al iniciar sesión");
+      toast.error("No se pudo iniciar sesión: " + error.message);
     }
   };
 

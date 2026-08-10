@@ -11,7 +11,25 @@ export const store = configureStore({
   },
 });
 
+let previousShoppingCart = store.getState().shoppingCart;
+
+console.log("previous", previousShoppingCart);
+
 store.subscribe(() => {
   const { status, userAuthenticated } = store.getState().authentication;
   localStorage.setItem("auth", JSON.stringify({ status, userAuthenticated }));
+
+  const shoppingCart = store.getState().shoppingCart;
+
+  console.log("currentShoppingCartInState", shoppingCart);
+
+  if (shoppingCart === previousShoppingCart) return;
+  previousShoppingCart = shoppingCart;
+
+  if (status === "authenticated" && userAuthenticated) {
+    localStorage.setItem(
+      `shopping-cart-${userAuthenticated.id}`,
+      JSON.stringify(shoppingCart),
+    );
+  }
 });

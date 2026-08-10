@@ -2,10 +2,12 @@ import { createSlice } from "@reduxjs/toolkit";
 import { checkUserAuthenticatedInLocalStorage } from "../../utils/authentication/checkUserAuthenticatedInLocalStorage";
 import { useCheckUserShoppingCart } from "../hooks/useCheckUserShoppingCart";
 
+import { nanoid } from "nanoid";
+
 const { userAuthenticated } = checkUserAuthenticatedInLocalStorage();
 
 const initialState = JSON.parse(
-  localStorage.getItem(`shopping-cart-${userAuthenticated?.id}`),
+  localStorage.getItem(`shopping-cart-${userAuthenticated.id}`),
 ) || {
   shoppingCartId: "",
   products: [],
@@ -58,11 +60,18 @@ export const shoppingCartSlice = createSlice({
       );
     },
 
-    resetShoppingCart: (state) => {
-      state.shoppingCartId = "";
+    resetShoppingCart: (state, action) => {
+      state.shoppingCartId = action.payload.shoppingCartId;
+      state.products = action.payload.products;
+      state.buyer = action.payload.buyer;
+      state.total = action.payload.total;
+    },
+
+    clearShoppingCart: (state) => {
+      state.shoppingCartId = state.shoppingCartId;
       state.products = [];
-      state.buyer = {};
-      state.total = 0;
+      state.buyer = state.buyer;
+      state.total = state.total;
     },
 
     setBuyerInfo: (state, action) => {
@@ -77,6 +86,7 @@ export const {
   addProductToShoppingCart,
   updateProductInShoppingCart,
   removeProductOfShoppingCart,
+  clearShoppingCart,
   resetShoppingCart,
   setBuyerInfo,
 } = shoppingCartSlice.actions;

@@ -1,18 +1,16 @@
 import { Check } from "lucide-react";
 import { DataRow } from "../../components/DataRow";
 import { Link } from "react-router-dom";
+import { getOrderById } from "../../order/orders";
 
-export const ConfirmationStep = ({
-  orderId,
-  personal,
-  shipping,
-  payment,
-  total,
-}) => {
+export const ConfirmationStep = ({ orderId }) => {
+  const order = getOrderById(orderId);
+  console.log(order);
   const SHIPPING_OPTIONS = {
     standard: { label: "Envío estándar", time: "3-5 días", price: 3.5 },
     express: { label: "Envío express", time: "24h", price: 7.0 },
     pickup: { label: "Recoger en tienda", time: "Hoy mismo", price: 0 },
+    owner: { label: "Tratar con vendedor", time: "a coordinar", price: 0 },
   };
 
   return (
@@ -33,7 +31,7 @@ export const ConfirmationStep = ({
         </p>
         <p className="font-body text-brand-cream/60 text-sm mb-8">
           Te enviamos un email de confirmación a{" "}
-          <span className="text-brand-yellow">{personal.email}</span>
+          <span className="text-brand-yellow">{order.customer.email}</span>
         </p>
 
         <div className="bg-brand-forest rounded-2xl p-6 border-2 border-brand-yellow/40 mb-6 text-left">
@@ -51,7 +49,7 @@ export const ConfirmationStep = ({
                 Total
               </div>
               <div className="font-display text-2xl text-brand-lime">
-                ${total.toFixed(2)}
+                ${order.totals.total.toFixed(2)}
               </div>
             </div>
           </div>
@@ -59,31 +57,31 @@ export const ConfirmationStep = ({
           <div className="space-y-3 font-body text-sm">
             <DataRow
               label="Nombre"
-              value={`${personal.firstName} ${personal.lastName}`}
+              value={`${order.customer.firstName} ${order.customer.lastName}`}
             />
             <DataRow
               label="Entrega"
-              value={SHIPPING_OPTIONS[shipping.shippingMethod].label}
+              value={SHIPPING_OPTIONS[order.shipping.method].label}
             />
-            {shipping.shippingMethod !== "pickup" && (
+            {order.shipping.method !== "pickup" && (
               <DataRow
                 label="Dirección"
-                value={`${shipping.address}, ${shipping.city}`}
+                value={`${order.shipping.address}, ${order.shipping.city}`}
               />
             )}
             <DataRow
               label="Método de pago"
               value={
-                payment.method === "card"
-                  ? `Tarjeta •••• ${payment.cardNumber.slice(-4)}`
-                  : payment.method === "transfer"
+                order.payment.method === "card"
+                  ? `Tarjeta •••• ${order.payment.cardNumber.slice(-4)}`
+                  : order.payment.method === "transfer"
                     ? "Transferencia bancaria"
                     : "Billetera digital"
               }
             />
             <DataRow
               label="Tiempo estimado"
-              value={SHIPPING_OPTIONS[shipping.shippingMethod].time}
+              value={SHIPPING_OPTIONS[order.shipping.method].time}
             />
           </div>
         </div>

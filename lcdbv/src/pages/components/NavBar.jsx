@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Menu,
@@ -24,7 +24,7 @@ const Navbar = () => {
 
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const { totalItems, openDrawer } = useCart();
+  const { openDrawer } = useCart();
   const location = useLocation();
   const isHome = location.pathname === "/";
 
@@ -34,15 +34,32 @@ const Navbar = () => {
     (state) => state.authentication.userAuthenticated,
   );
 
+  const { products } = useSelector((state) => state.shoppingCart);
+
   const handleLogout = () => {
     navigate("/login");
     logout();
+    setOpen(false);
   };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const go = (id) => {
@@ -91,8 +108,11 @@ const Navbar = () => {
             </button>
           ))}
 
-          <details className="relative">
-            <summary className="list-none flex items-center gap-2 font-heading font-semibold text-brand-lime hover:text-brand-yellow transition-colors bg-brand-deep/50 px-3 py-2 rounded-full border-2 border-brand-lime/30 cursor-pointer select-none">
+          <div className="relative" ref={menuRef}>
+            <button
+              onClick={() => setOpen(!open)}
+              className="list-none flex items-center gap-2 font-heading font-semibold text-brand-lime hover:text-brand-yellow transition-colors bg-brand-deep/50 px-3 py-2 rounded-full border-2 border-brand-lime/30 cursor-pointer select-none"
+            >
               <div className="w-6 h-6 bg-brand-yellow text-brand-forest rounded-full flex items-center justify-center text-xs font-display">
                 {username?.charAt(0).toUpperCase()}
               </div>
@@ -100,32 +120,38 @@ const Navbar = () => {
               <span className="max-w-25 truncate">{username}</span>
 
               <ChevronDown className="w-4 h-4" />
-            </summary>
+            </button>
 
-            <div className="absolute right-0 mt-2 min-w-50 bg-brand-deep border-2 border-brand-lime/30 rounded-lg shadow-lg z-50">
-              <div className="px-4 py-2 font-heading text-brand-lime border-b border-brand-lime/20">
-                Mi cuenta
+            {open && (
+              <div className=" absolute right-0 mt-2 min-w-50 bg-brand-deep border-2 border-brand-lime/30 rounded-lg shadow-lg z-50">
+                <div className="px-4 py-2 font-heading text-brand-lime border-b border-brand-lime/20">
+                  Mi cuenta
+                </div>
+
+                <Link
+                  to={"/my-orders"}
+                  onClick={() => setOpen(false)}
+                  className="relative flex select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors  font-body cursor-pointer focus:bg-brand-forest focus:text-brand-yellow hover:bg-brand-forest hover:text-brand-yellow text-brand-cream"
+                >
+                  <Package className="w-4 h-4 mr-2" />
+                  Mis pedidos
+                </Link>
+
+                <div className="border-t border-brand-lime/20"></div>
+
+                <button
+                  onClick={() => {
+                    handleLogout();
+                    setOpen(false);
+                  }}
+                  className="w-full flex select-none items-center rounded-sm px-2 py-2 text-sm outline-none transition-colors  font-body cursor-pointer focus:bg-brand-forest focus:text-brand-yellow hover:bg-brand-forest hover:text-brand-yellow text-brand-cream"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Cerrar sesión
+                </button>
               </div>
-
-              <Link
-                to={"/my-orders"}
-                className="w-full flex items-center px-4 py-3 text-left text-brand-cream hover:bg-brand-lime/10 transition-colors"
-              >
-                <Package className="w-4 h-4 mr-2" />
-                Mis pedidos
-              </Link>
-
-              <div className="border-t border-brand-lime/20"></div>
-
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center px-4 py-3 text-left text-brand-red hover:bg-brand-red/10 transition-colors"
-              >
-                <LogOut className="w-4 h-4 mr-2" />
-                Cerrar sesión
-              </button>
-            </div>
-          </details>
+            )}
+          </div>
 
           <button
             onClick={openDrawer}
@@ -134,9 +160,9 @@ const Navbar = () => {
           >
             <ShoppingBag className="w-4 h-4" />
             Carrito
-            {totalItems > 0 && (
+            {products.length > 0 && (
               <span className="absolute -top-2 -right-2 bg-brand-red text-brand-cream font-display text-xs min-w-5.5 h-5.5 px-1 rounded-full border-2 border-brand-forest flex items-center justify-center">
-                {totalItems}
+                {products.length}
               </span>
             )}
           </button>
@@ -150,9 +176,9 @@ const Navbar = () => {
             aria-label="Abrir carrito"
           >
             <ShoppingBag className="w-5 h-5" />
-            {totalItems > 0 && (
+            {products.length > 0 && (
               <span className="absolute -top-1 -right-1 bg-brand-red text-brand-cream font-display text-[10px] min-w-4.5 h-4.5 px-1 rounded-full border-2 border-brand-forest flex items-center justify-center">
-                {totalItems}
+                {products.length}
               </span>
             )}
           </button>
@@ -211,7 +237,7 @@ const Navbar = () => {
             onClick={() => setOpen(false)}
             className="block font-heading font-semibold text-brand-yellow py-2"
           >
-            Ver carrito ({totalItems})
+            Ver carrito ({products.length})
           </Link>
         </div>
       )}

@@ -17,7 +17,7 @@ export default function OrderPage() {
   const order = orders.find((o) => o.id === orderId);
   console.log(order);
   return (
-    <div className="min-h-screen bg-brand-forest bg-smoke-texture flex flex-col items-center justify-center px-4 py-16">
+    <div className=" flex flex-col items-center justify-center px-4 py-16 container mx-auto pt-32 pb-16 relative z-10">
       {/* Animated check */}
       <div className="relative mb-8">
         <div className="w-28 h-28 rounded-full bg-brand-lime/20 border-4 border-brand-lime flex items-center justify-center animate-float">

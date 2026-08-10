@@ -11,28 +11,30 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
-import { useCart } from "../../hooks/shoppingCart/cartContext";
+
 import { ShoppingCartEmpty } from "../checkout/components/ShoppingCartEmpty";
+import { useSelector } from "react-redux";
+import { useCart } from "../../hooks/shoppingCart/cartContext";
 
 const ShoppingCartPage = () => {
   const navigate = useNavigate();
   const {
-    items,
-    updateQuantity,
-    removeItem,
-    subtotal,
-    shipping,
-    total,
-    totalItems,
-    clearCart,
+    increaseQuantity,
+    decreaseQuantity,
+    removeProduct,
+    clearShoppingCart,
   } = useCart();
+
+  const { shoppingCartId, products, buyer, total } = useSelector(
+    (state) => state.shoppingCart,
+  );
 
   const [promo, setPromo] = useState("");
   const [discount, setDiscount] = useState(0);
 
   const applyPromo = () => {
     if (promo.trim().toUpperCase() === "VERDE10") {
-      setDiscount(subtotal * 0.1);
+      setDiscount(total * 0.1);
       toast.success("Código aplicado 🎉", {
         description: "10% de descuento en tu compra",
       });
@@ -55,7 +57,7 @@ const ShoppingCartPage = () => {
 
   const finalTotal = Math.max(0, total - discount);
 
-  if (items.length === 0) {
+  if (products.length === 0) {
     return <ShoppingCartEmpty />;
   }
 
@@ -85,59 +87,55 @@ const ShoppingCartPage = () => {
             Mi Carrito
           </h1>
           <p className="font-body text-brand-cream/70 mt-2">
-            {totalItems} {totalItems === 1 ? "producto" : "productos"} en tu
-            carrito
+            {products.length} {products.length === 1 ? "producto" : "productos"}{" "}
+            en tu carrito
           </p>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Items list */}
           <div className="lg:col-span-2 space-y-4">
-            {items.map((item) => (
+            {products.map(({ product, quantity, subtotal }) => (
               <div
-                key={item.productId}
+                key={product.id}
                 className="bg-brand-deep rounded-3xl p-5 sticker-border-lime flex gap-4 items-center"
               >
                 <Link
-                  to={`/products/${item.name}`}
+                  to={`/products/${product.name}`}
                   className="bg-brand-lime/10 rounded-2xl p-3 w-24 h-24 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center hover:scale-105 transition-transform"
                 >
                   <img
-                    src={item.image}
-                    alt={item.name}
+                    src={product.images[0]?.downloadUrl}
+                    alt={product.name}
                     className="w-full h-full object-contain"
                   />
                 </Link>
 
                 <div className="flex-1 min-w-0">
                   <Link
-                    to={`/producto/${item.slug}`}
+                    to={`/products/${product.name}`}
                     className="font-heading font-bold text-brand-lime hover:text-brand-yellow transition-colors text-lg block mb-1"
                   >
-                    {item.name}
+                    {product.name}
                   </Link>
                   <div className="font-body text-xs text-brand-cream/60 mb-3">
-                    ${item.price.toFixed(2)} c/u
+                    ${product.price.toFixed(2)} c/u
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center bg-brand-forest rounded-full border-2 border-brand-lime/30 p-1">
                       <button
-                        onClick={() =>
-                          updateQuantity(item.productId, item.quantity - 1)
-                        }
+                        onClick={() => decreaseQuantity(product.id)}
                         className="w-8 h-8 rounded-full text-brand-lime hover:bg-brand-yellow hover:text-brand-forest flex items-center justify-center transition-colors"
                         aria-label="Disminuir"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
                       <span className="w-10 text-center font-display text-brand-cream">
-                        {item.quantity}
+                        {quantity}
                       </span>
                       <button
-                        onClick={() =>
-                          updateQuantity(item.productId, item.quantity + 1)
-                        }
+                        onClick={() => increaseQuantity(product.id)}
                         className="w-8 h-8 rounded-full text-brand-lime hover:bg-brand-yellow hover:text-brand-forest flex items-center justify-center transition-colors"
                         aria-label="Aumentar"
                       >
@@ -147,12 +145,12 @@ const ShoppingCartPage = () => {
 
                     <div className="flex items-center gap-3">
                       <span className="font-display text-2xl text-brand-yellow">
-                        ${(item.price * item.quantity).toFixed(2)}
+                        ${(product.price * quantity).toFixed(2)}
                       </span>
                       <button
                         onClick={() => {
-                          removeItem(item.productId);
-                          toast.success(`${item.name} eliminado`);
+                          removeProduct(product.id);
+                          toast.success(`${product.name} eliminado`);
                         }}
                         className="text-brand-cream/50 hover:text-brand-red p-2 transition-colors"
                         aria-label="Eliminar"
@@ -169,7 +167,7 @@ const ShoppingCartPage = () => {
               <button
                 variant="ghost"
                 onClick={() => {
-                  clearCart();
+                  clearShoppingCart();
                   toast.success("Carrito vaciado");
                 }}
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 h-10 px-4 py-2 text-brand-cream/70 hover:text-brand-red hover:bg-brand-deep/60 rounded-full"
@@ -227,19 +225,9 @@ const ShoppingCartPage = () => {
               <div className="space-y-2 pb-4 border-b-2 border-dashed border-brand-lime/20">
                 <div className="flex justify-between font-body text-brand-cream/70">
                   <span>Subtotal</span>
-                  <span className="text-brand-cream">
-                    ${subtotal.toFixed(2)}
-                  </span>
+                  <span className="text-brand-cream">${total.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between font-body text-brand-cream/70">
-                  <span className="flex items-center gap-1">
-                    <Truck className="w-4 h-4" />
-                    Envío
-                  </span>
-                  <span className="text-brand-cream">
-                    {shipping === 0 ? "Gratis 🎉" : `$${shipping.toFixed(2)}`}
-                  </span>
-                </div>
+
                 {discount > 0 && (
                   <div className="flex justify-between font-body text-brand-yellow">
                     <span>Descuento (10%)</span>
@@ -256,19 +244,6 @@ const ShoppingCartPage = () => {
                   ${finalTotal.toFixed(2)}
                 </span>
               </div>
-
-              {subtotal < 25 && (
-                <div className="bg-brand-lime/10 border border-brand-lime/30 rounded-xl p-3 font-body text-xs text-brand-cream/80 flex items-start gap-2">
-                  <Truck className="w-4 h-4 text-brand-yellow shrink-0 mt-0.5" />
-                  <span>
-                    Añade{" "}
-                    <span className="text-brand-yellow font-semibold">
-                      ${(25 - subtotal).toFixed(2)}
-                    </span>{" "}
-                    más para envío gratis 🌿
-                  </span>
-                </div>
-              )}
 
               <button
                 onClick={handleCheckout}

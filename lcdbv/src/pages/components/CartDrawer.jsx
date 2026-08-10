@@ -2,19 +2,18 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { X, Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useCart } from "../../hooks/shoppingCart/cartContext";
+import { useDispatch, useSelector } from "react-redux";
 
 const CartDrawer = () => {
   const {
-    items,
+    increaseQuantity,
+    decreaseQuantity,
+    removeProduct,
     isDrawerOpen,
     closeDrawer,
-    updateQuantity,
-    removeItem,
-    subtotal,
-    shipping,
-    total,
-    totalItems,
   } = useCart();
+
+  const { products, total } = useSelector((state) => state.shoppingCart);
 
   useEffect(() => {
     if (isDrawerOpen) {
@@ -55,7 +54,8 @@ const CartDrawer = () => {
                 Tu carrito
               </h2>
               <p className="font-body text-xs text-brand-cream/70">
-                {totalItems} {totalItems === 1 ? "producto" : "productos"}
+                {products.length}{" "}
+                {products.length === 1 ? "producto" : "productos"}
               </p>
             </div>
           </div>
@@ -68,10 +68,10 @@ const CartDrawer = () => {
           </button>
         </div>
 
-        {/* Items */}
+        {/* products */}
         <div className="flex-1 overflow-y-auto p-5">
-          {items.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center px-4">
+          {products.length === 0 ? (
+            <div className="h-full flex flex-col products-center justify-center text-center px-4">
               <div className="text-7xl mb-4 animate-float">🌿</div>
               <h3 className="font-display text-2xl text-brand-lime mb-2">
                 Tu carrito está vacío
@@ -81,58 +81,54 @@ const CartDrawer = () => {
               </p>
               <button
                 onClick={closeDrawer}
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 h-10 px-4 py-2 bg-brand-yellow hover:bg-yellow-400 text-brand-forest font-display rounded-full sticker-border"
+                className="inline-flex products-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 h-10 px-4 py-2 bg-brand-yellow hover:bg-yellow-400 text-brand-forest font-display rounded-full sticker-border"
               >
                 Ver productos
               </button>
             </div>
           ) : (
             <ul className="space-y-4">
-              {items.map((item) => (
+              {products.map(({ product, quantity, subtotal }) => (
                 <li
-                  key={item.productId}
+                  key={product.id}
                   className="bg-brand-deep rounded-2xl p-3 border-2 border-brand-lime/20 flex gap-3"
                 >
                   <Link
-                    to={`/producto/${item.slug}`}
+                    to={`/products/${product.name}`}
                     onClick={closeDrawer}
                     className="bg-brand-lime/10 rounded-xl p-2 w-20 h-20 shrink-0 flex items-center justify-center"
                   >
                     <img
-                      src={item.image}
-                      alt={item.name}
+                      src={product.images[0].downloadUrl}
+                      alt={product.name}
                       className="w-full h-full object-contain"
                     />
                   </Link>
                   <div className="flex-1 min-w-0">
                     <Link
-                      to={`/producto/${item.slug}`}
+                      to={`/products/${product.name}`}
                       onClick={closeDrawer}
                       className="font-heading font-bold text-brand-lime hover:text-brand-yellow transition-colors text-sm line-clamp-1"
                     >
-                      {item.name}
+                      {product.name}
                     </Link>
                     <div className="font-display text-brand-yellow text-lg">
-                      ${item.price.toFixed(2)}
+                      ${product.price.toFixed(2)}
                     </div>
-                    <div className="flex items-center justify-between mt-2">
-                      <div className="flex items-center bg-brand-forest rounded-full border border-brand-lime/30">
+                    <div className="flex products-center justify-between mt-2 ">
+                      <div className="flex products-center bg-brand-forest rounded-full border border-brand-lime/30">
                         <button
-                          onClick={() =>
-                            updateQuantity(item.productId, item.quantity - 1)
-                          }
+                          onClick={() => decreaseQuantity(product.id)}
                           className="w-7 h-7 rounded-full text-brand-lime hover:bg-brand-yellow hover:text-brand-forest flex items-center justify-center transition-colors"
                           aria-label="Disminuir"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
-                        <span className="w-7 text-center font-display text-brand-cream text-sm">
-                          {item.quantity}
+                        <span className="w-7 text-center font-display text-brand-cream text-sm m-auto">
+                          {quantity}
                         </span>
                         <button
-                          onClick={() =>
-                            updateQuantity(item.productId, item.quantity + 1)
-                          }
+                          onClick={() => increaseQuantity(product.id)}
                           className="w-7 h-7 rounded-full text-brand-lime hover:bg-brand-yellow hover:text-brand-forest flex items-center justify-center transition-colors"
                           aria-label="Aumentar"
                         >
@@ -140,7 +136,7 @@ const CartDrawer = () => {
                         </button>
                       </div>
                       <button
-                        onClick={() => removeItem(item.productId)}
+                        onClick={() => removeProduct(product.id)}
                         className="text-brand-cream/50 hover:text-brand-red p-1 transition-colors"
                         aria-label="Eliminar"
                       >
@@ -155,19 +151,9 @@ const CartDrawer = () => {
         </div>
 
         {/* Footer */}
-        {items.length > 0 && (
+        {products.length > 0 && (
           <div className="border-t-2 border-dashed border-brand-lime/30 p-5 bg-brand-deep space-y-3">
-            <div className="flex justify-between font-body text-brand-cream/70 text-sm">
-              <span>Subtotal</span>
-              <span className="text-brand-cream">${subtotal.toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between font-body text-brand-cream/70 text-sm">
-              <span>Envío</span>
-              <span className="text-brand-cream">
-                {shipping === 0 ? "Gratis 🎉" : `$${shipping.toFixed(2)}`}
-              </span>
-            </div>
-            <div className="flex justify-between items-center pt-2 border-t border-brand-lime/20">
+            <div className="flex justify-between products-center pt-2 border-t border-brand-lime/20">
               <span className="font-heading font-bold text-brand-lime">
                 Total
               </span>
@@ -177,14 +163,14 @@ const CartDrawer = () => {
             </div>
 
             <Link to="/shopping-cart" onClick={closeDrawer}>
-              <button className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0  hover:bg-primary/90 h-10 px-4 py-2 w-full bg-transparent! !hover:bg-transparent border-2 border-brand-lime text-brand-lime hover:text-brand-yellow hover:border-brand-yellow font-heading font-semibold rounded-full">
+              <button className="inline-flex products-center justify-center gap-2 whitespace-nowrap text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0  hover:bg-primary/90 h-10 px-4 py-2 w-full bg-transparent! !hover:bg-transparent border-2 border-brand-lime text-brand-lime hover:text-brand-yellow hover:border-brand-yellow font-heading font-semibold rounded-full">
                 Ver carrito completo
               </button>
             </Link>
             <Link
               onClick={closeDrawer}
               to={"/checkout"}
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 h-10 px-4 w-full bg-brand-yellow hover:bg-yellow-400 text-brand-forest font-display py-6 rounded-full sticker-border hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 h-10 px-4 w-full bg-brand-yellow hover:bg-yellow-400 text-brand-forest font-display py-6 rounded-full sticker-border hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
             >
               Ir al checkout
               <ArrowRight className="w-4 h-4 ml-2" />

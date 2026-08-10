@@ -45,7 +45,7 @@ const formatDate = (iso) => {
 const OrderDetailsPage = () => {
   const { orderId } = useParams();
   const navigate = useNavigate();
-  const { addItem, openDrawer } = useCart();
+  const { addProductToCart, openDrawer } = useCart();
   const [order, setOrder] = useState(() =>
     orderId ? getOrderById(orderId) : undefined,
   );
@@ -58,7 +58,12 @@ const OrderDetailsPage = () => {
       <div className="min-h-screen bg-brand-forest text-brand-cream">
         <div className="container mx-auto px-4 pt-32 pb-20">
           <div className="max-w-md mx-auto text-center bg-brand-deep rounded-3xl p-12 sticker-border-lime">
-            <div className="text-7xl mb-6">🔍</div>
+            <div className=" mb-6">
+              <img
+                src="/images/order-not-found.png"
+                alt="Pedido no encontrado"
+              />
+            </div>
             <h1 className="font-display text-3xl text-brand-lime mb-4">
               Pedido no encontrado
             </h1>
@@ -66,8 +71,8 @@ const OrderDetailsPage = () => {
               No pudimos encontrar este pedido en tu historial.
             </p>
             <button
-              onClick={() => navigate("/mis-pedidos")}
-              className="bg-brand-yellow hover:bg-yellow-400 text-brand-forest font-display rounded-full sticker-border"
+              onClick={() => navigate("/my-orders")}
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 h-10 px-4 py-2 bg-brand-yellow hover:bg-yellow-400 text-brand-forest font-display rounded-full sticker-border"
             >
               Ver mis pedidos
             </button>
@@ -94,7 +99,7 @@ const OrderDetailsPage = () => {
     order.items.forEach((item) => {
       const product = products.find((p) => p.id === item.productId);
       if (product) {
-        addItem(product, item.quantity);
+        addProductToCart(product);
         added++;
       }
     });
@@ -242,18 +247,18 @@ const OrderDetailsPage = () => {
                     className="flex gap-4 items-center bg-brand-forest rounded-2xl p-3 border border-brand-lime/20"
                   >
                     <Link
-                      to={`/producto/${item.slug}`}
+                      to={`/producto/${item.name}`}
                       className="bg-brand-lime/10 rounded-xl p-2 w-16 h-16 shrink-0 flex items-center justify-center"
                     >
                       <img
-                        src={item.image}
+                        src={item.images[0].downloadUrl}
                         alt={item.name}
                         className="w-full h-full object-contain"
                       />
                     </Link>
                     <div className="flex-1 min-w-0">
                       <Link
-                        to={`/producto/${item.slug}`}
+                        to={`/producto/${item.name}`}
                         className="font-heading font-bold text-brand-lime hover:text-brand-yellow transition-colors line-clamp-1"
                       >
                         {item.name}
@@ -366,21 +371,13 @@ const OrderDetailsPage = () => {
                 <div className="flex justify-between text-brand-cream/70">
                   <span>Subtotal</span>
                   <span className="text-brand-cream">
-                    ${order.totals.subtotal.toFixed(2)}
+                    ${order.totals.total.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex justify-between text-brand-cream/70">
                   <span>Envío</span>
                   <span className="text-brand-cream">
-                    {order.totals.shipping === 0
-                      ? "Gratis"
-                      : `$${order.totals.shipping.toFixed(2)}`}
-                  </span>
-                </div>
-                <div className="flex justify-between text-brand-cream/70">
-                  <span>IVA</span>
-                  <span className="text-brand-cream">
-                    ${order.totals.tax.toFixed(2)}
+                    A coordinar con vendedor
                   </span>
                 </div>
               </div>

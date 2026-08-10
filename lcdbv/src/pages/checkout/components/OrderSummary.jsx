@@ -1,15 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 import React from "react";
 
-export const OrderSummary = ({
-  items,
-  totalItems,
-  subtotal,
-  shippingCost,
-  tax,
-  total,
-  shippingMethod,
-}) => {
+export const OrderSummary = ({ items, totalItems, total, shippingMethod }) => {
   const SHIPPING_OPTIONS = {
     standard: { label: "Envío estándar", time: "3-5 días", price: 3.5 },
     express: { label: "Envío express", time: "24h", price: 7.0 },
@@ -24,10 +16,10 @@ export const OrderSummary = ({
 
       <div className="max-h-64 overflow-y-auto space-y-3 mb-4 pb-4 border-b-2 border-dashed border-brand-lime/20">
         {items.map((item) => (
-          <div key={item.productId} className="flex gap-3 items-center">
+          <div key={item.id} className="flex gap-3 items-center">
             <div className="bg-brand-lime/10 rounded-xl p-1 w-14 h-14 shrink-0 flex items-center justify-center relative">
               <img
-                src={item.image}
+                src={item.images[0]?.downloadUrl}
                 alt={item.name}
                 className="w-full h-full object-contain"
               />
@@ -50,22 +42,7 @@ export const OrderSummary = ({
         ))}
       </div>
 
-      <div className="space-y-2 font-body text-sm pb-3 border-b-2 border-dashed border-brand-lime/20">
-        <div className="flex justify-between text-brand-cream/70">
-          <span>Subtotal</span>
-          <span className="text-brand-cream">${subtotal.toFixed(2)}</span>
-        </div>
-        <div className="flex justify-between text-brand-cream/70">
-          <span>Envío ({SHIPPING_OPTIONS[shippingMethod].label})</span>
-          <span className="text-brand-cream">
-            {shippingCost === 0 ? "Gratis" : `$${shippingCost.toFixed(2)}`}
-          </span>
-        </div>
-        <div className="flex justify-between text-brand-cream/70">
-          <span>IVA (16%)</span>
-          <span className="text-brand-cream">${tax.toFixed(2)}</span>
-        </div>
-      </div>
+      <div className="space-y-2 font-body text-sm pb-3 border-b-2 border-dashed border-brand-lime/20"></div>
 
       <div className="flex justify-between items-center mt-3 mb-4">
         <span className="font-heading font-bold text-brand-lime">Total</span>

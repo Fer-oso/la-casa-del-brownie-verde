@@ -4,10 +4,9 @@ import {
   Link,
   useLocation,
   useNavigate,
-  useRouteError,
 } from "react-router-dom";
 import { ArrowLeft, Home, Search, ShoppingBag } from "lucide-react";
-import { PageNotFound } from "./components/errors/PageNotFound";
+import { PageNotFound } from "./PageNotFound";
 
 const suggestions = [
   { label: "Ver todos los productos", to: "/#productos", icon: ShoppingBag },
@@ -16,10 +15,6 @@ const suggestions = [
 ];
 
 const ErrorPage = ({ children }) => {
-  const error = useRouteError();
-
-  console.log(error);
-
   const location = useLocation();
   const navigate = useNavigate();
   const [countdown, setCountdown] = useState(null);
@@ -40,11 +35,6 @@ const ErrorPage = ({ children }) => {
     const t = setTimeout(() => setCountdown((c) => (c ?? 1) - 1), 1000);
     return () => clearTimeout(t);
   }, [countdown, navigate]);
-
-  if (isRouteErrorResponse(error)) {
-    // errores tipo throw new Response(...) o status code del loader
-    return <p>asd</p>;
-  }
 
   return (
     <div className="min-h-screen bg-brand-forest text-brand-cream bg-smoke-texture overflow-hidden">

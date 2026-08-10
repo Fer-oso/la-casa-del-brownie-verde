@@ -27,7 +27,7 @@ const Hero = () => {
             <img
               src="/images/logo-brownie-verde.png"
               alt="La Casa del Brownie Verde"
-              className="w-56 2xl:w-72  sticker-shadow"
+              className="w-56 2xl:w-72  sticker-shadow object-contain"
             />
           </div>
 

@@ -3,8 +3,8 @@ import { createSlice } from "@reduxjs/toolkit";
 export const productSlice = createSlice({
   name: "products",
   initialState: {
-    products: null,
-    product: null,
+    products: [],
+    product: {},
   },
   reducers: {
     loadProducts: (state, action) => {
@@ -19,8 +19,14 @@ export const productSlice = createSlice({
       state.message = action.payload.message;
       state.error = action.payload.error;
     },
+    loadProductsError: (state, action) => {
+      state.products = action.payload.products;
+      state.timestamp = action.payload.timestamp;
+      state.message = action.payload.message;
+      state.error = action.payload.error;
+    },
     loadProductError: (state, action) => {
-      state.product = null;
+      state.product = action.payload.product;
       state.timestamp = action.payload.timestamp;
       state.message = action.payload.message;
       state.error = action.payload.error;
@@ -28,5 +34,9 @@ export const productSlice = createSlice({
   },
 });
 
-export const { loadProducts, loadProduct, loadProductError } =
-  productSlice.actions;
+export const {
+  loadProducts,
+  loadProduct,
+  loadProductError,
+  loadProductsError,
+} = productSlice.actions;

@@ -1,18 +1,149 @@
 import { toast } from "sonner";
+import { nanoid } from "nanoid";
 import {
   addProductToShoppingCart,
+  clearShoppingCart,
   createShoppingCart,
   loadShoppingCart,
   removeProductOfShoppingCart,
+  resetShoppingCart,
   setBuyerInfo,
   updateProductInShoppingCart,
 } from "./shoppingCartSlice";
-//import { createShoppingCartService } from "../../providers/shoppingcart/createShoppingCartService";
-//import { updateShoppingCartService } from "../../providers/shoppingcart/updateShoppingCartService";
+import {
+  createShoppingCartService,
+  updateShoppingCartService,
+} from "../../providers/services/shoppingcart/shoppingCartService";
 
 export const startLoadShoppingCart = (shoppingcart) => {
   return async (dispatch) => {
     if (shoppingcart) dispatch(loadShoppingCart(shoppingcart));
+  };
+};
+
+export const startAddProductToShoppingCart = (productSelected) => {
+  return async (dispatch, getState) => {
+    const { products } = getState().shoppingCart;
+
+    const productAlreadyInCart = products.some(
+      (item) => item.product.id === productSelected.id,
+    );
+
+    if (productAlreadyInCart) {
+      await dispatch(
+        startIncreaseQuantityOfProductInShoppingCart(productSelected.id),
+      );
+      return;
+    }
+
+    const newProduct = {
+      product: productSelected,
+      quantity: 1,
+      subtotal: productSelected.price,
+    };
+
+    await dispatch(addProductToShoppingCart(newProduct));
+  };
+};
+
+export const startRemoveProductInShoppingCart = (productId) => {
+  return async (dispatch, getState) => {
+    const { products } = getState().shoppingCart;
+
+    const productExists = products.some(
+      (item) => item.product.id === productId,
+    );
+
+    if (!productExists) {
+      throw new Error(`Product ${productId} not found in shopping cart`);
+    }
+
+    const updatedCart = products.filter(
+      (item) => item.product.id !== productId,
+    );
+
+    dispatch(removeProductOfShoppingCart(updatedCart));
+  };
+};
+
+export const startIncreaseQuantityOfProductInShoppingCart = (productId) => {
+  return async (dispatch, getState) => {
+    const { products } = getState().shoppingCart;
+
+    const productExists = products.some(
+      (item) => item.product.id === productId,
+    );
+
+    if (!productExists) {
+      throw new Error(`Product ${productId} not found in shopping cart`);
+    }
+
+    const updatedCart = products.map((item) =>
+      item.product.id === productId
+        ? {
+            ...item,
+            quantity: item.quantity + 1,
+            subtotal: item.subtotal + item.product.price,
+          }
+        : item,
+    );
+
+    dispatch(updateProductInShoppingCart(updatedCart));
+  };
+};
+
+export const startDecreaseQuantityOfProductInShoppingCart = (productId) => {
+  return async (dispatch, getState) => {
+    const { products } = getState().shoppingCart;
+    const product = products.find((item) => item.product.id === productId);
+    if (!product) return;
+
+    if (product.quantity <= 1) {
+      dispatch(
+        removeProductOfShoppingCart(
+          products.filter((item) => item.product.id !== productId),
+        ),
+      );
+      return;
+    }
+
+    const updatedCart = products.map((item) =>
+      item.product.id === productId
+        ? {
+            ...item,
+            quantity: item.quantity - 1,
+            subtotal: item.subtotal - item.product.price,
+          }
+        : item,
+    );
+
+    dispatch(updateProductInShoppingCart(updatedCart));
+  };
+};
+export const startClearShoppingCart = () => {
+  return async (dispatch) => {
+    dispatch(clearShoppingCart());
+  };
+};
+
+export const startResetShoppingCart = () => {
+  return async (dispatch, getState) => {
+    const { user } = getState().shoppingCart.buyer;
+
+    const newShoppingCart = {
+      shoppingCartId: nanoid(),
+      buyer: { user },
+      products: [],
+      total: 0,
+    };
+
+    dispatch(resetShoppingCart(newShoppingCart));
+  };
+};
+
+export const startSetBuyerInShoppingCart = (buyerInfo) => {
+  return async (dispatch) => {
+    dispatch(setBuyerInfo(buyerInfo));
   };
 };
 
@@ -32,100 +163,6 @@ export const startCreateShoppingCart = (shoppingcart) => {
       toast.error("Error al crear el carrito. View reason: " + error.message);
       return { error: error.message };
     }
-  };
-};
-
-export const startAddProductToShoppingCart = (productSelected) => {
-  return async (dispatch, getState) => {
-    try {
-      const { products } = getState().shoppingCart;
-
-      const existingProduct = products.some(
-        (item) => item.product.id === productSelected.id,
-      );
-
-      if (existingProduct) {
-        await dispatch(
-          startIncreaseQuantityOfProductInShoppingCart(productSelected.id),
-        );
-
-        toast.info("Product already added. Quantity updated");
-      } else {
-        const newProduct = {
-          product: productSelected,
-          quantity: 1,
-          subtotal: productSelected.price,
-        };
-
-        dispatch(addProductToShoppingCart(newProduct));
-
-        toast.success("Product added sucessfully");
-      }
-    } catch (error) {
-      return toast.error("Product not added. view reason" + error.message);
-    }
-  };
-};
-
-export const startRemoveProductInShoppingCart = (productSelected) => {
-  return async (dispatch, getState) => {
-    const { products } = getState().shoppingCart;
-
-    const newList = products.filter(
-      (product) => product.product.id !== productSelected.id,
-    );
-
-    dispatch(removeProductOfShoppingCart(newList));
-  };
-};
-
-export const startIncreaseQuantityOfProductInShoppingCart = (productId) => {
-  return async (dispatch, getState) => {
-    const { products } = getState().shoppingCart;
-
-    const productIndex = products.findIndex(
-      (product) => product.product.id === productId,
-    );
-
-    const updatedCart = products.map((product, index) =>
-      index === productIndex
-        ? {
-            ...product,
-            quantity: product.quantity + 1,
-            subtotal: product.subtotal + product.product.price,
-          }
-        : product,
-    );
-
-    dispatch(updateProductInShoppingCart(updatedCart));
-  };
-};
-
-export const startDecreaseQuantityOfProductInShoppingCart = (productId) => {
-  return async (dispatch, getState) => {
-    const { products } = getState().shoppingCart;
-
-    const productIndex = products.findIndex(
-      (product) => product.product.id === productId,
-    );
-
-    const updatedCart = products.map((product, index) =>
-      index === productIndex
-        ? {
-            ...product,
-            quantity: product.quantity - 1,
-            subtotal: product.subtotal - product.product.price,
-          }
-        : product,
-    );
-
-    dispatch(updateProductInShoppingCart(updatedCart));
-  };
-};
-
-export const startSetBuyerInShoppingCart = (buyerInfo) => {
-  return async (dispatch) => {
-    dispatch(setBuyerInfo(buyerInfo));
   };
 };
 

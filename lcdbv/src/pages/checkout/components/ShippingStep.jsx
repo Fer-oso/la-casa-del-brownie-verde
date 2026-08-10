@@ -3,9 +3,10 @@ import { Field } from "../../components/form/Field";
 
 export const ShippingStep = ({ data, setData }) => {
   const SHIPPING_OPTIONS = {
-    standard: { label: "Envío estándar", time: "3-5 días", price: 3.5 },
-    express: { label: "Envío express", time: "24h", price: 7.0 },
-    pickup: { label: "Recoger en tienda", time: "Hoy mismo", price: 0 },
+    // standard: { label: "Envío estándar", time: "3-5 días", price: 3.5 },
+    // express: { label: "Envío express", time: "24h", price: 7.0 },
+    // pickup: { label: "Recoger en tienda", time: "Hoy mismo", price: 0 },
+    owner: { label: "Tratar con vendedor", time: "a corordinar", price: 0 },
   };
 
   return (
@@ -66,7 +67,7 @@ export const ShippingStep = ({ data, setData }) => {
                   </div>
                 </div>
                 <div className="font-display text-brand-yellow">
-                  {opt.price === 0 ? "Gratis" : `$${opt.price.toFixed(2)}`}
+                  {opt.price === 0 ? "A coordinar" : `$${opt.price.toFixed(2)}`}
                 </div>
               </label>
             );
